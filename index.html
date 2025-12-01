@@ -1,0 +1,389 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Тест: Применение цифровых инструментов для поиска и анализа информации</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #f0f4f8, #e3edf7);
+            color: #2c3e50;
+            line-height: 1.6;
+            padding: 20px;
+            min-height: 100vh;
+        }
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 6px 20px rgba(0,0,0,0.08);
+            overflow: hidden;
+        }
+        header {
+            background: #1a5276;
+            color: white;
+            padding: 25px 30px;
+            text-align: center;
+        }
+        h1 {
+            font-size: 1.8rem;
+            margin-bottom: 8px;
+        }
+        .subtitle {
+            font-weight: 300;
+            opacity: 0.95;
+            font-size: 1.05rem;
+        }
+        .test-area {
+            padding: 30px;
+        }
+        .question-container {
+            margin-bottom: 30px;
+        }
+        .question-number {
+            font-weight: bold;
+            color: #2980b9;
+            font-size: 1.2rem;
+            margin-bottom: 10px;
+        }
+        .question-text {
+            font-size: 1.25rem;
+            margin-bottom: 20px;
+            line-height: 1.5;
+        }
+        .options {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+        .option {
+            display: flex;
+            align-items: center;
+            padding: 14px 20px;
+            background: #f9fbfd;
+            border: 2px solid #dae5f1;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.25s;
+        }
+        .option:hover {
+            background: #eef5ff;
+            border-color: #a3c1e1;
+        }
+        .option.selected {
+            background: #ddeeff;
+            border-color: #3498db;
+        }
+        .option input {
+            margin-right: 12px;
+            transform: scale(1.2);
+        }
+        .controls {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 30px;
+        }
+        button {
+            padding: 12px 28px;
+            font-size: 1rem;
+            font-weight: 600;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: background 0.3s, transform 0.1s;
+        }
+        button:active {
+            transform: scale(0.98);
+        }
+        #prev-btn {
+            background: #7f8c8d;
+            color: white;
+        }
+        #prev-btn:hover {
+            background: #95a5a6;
+        }
+        #next-btn, #submit-btn {
+            background: #2980b9;
+            color: white;
+        }
+        #next-btn:hover, #submit-btn:hover {
+            background: #1a5276;
+        }
+        #submit-btn {
+            display: none;
+        }
+        .result {
+            text-align: center;
+            padding: 40px 30px;
+            display: none;
+        }
+        .result h2 {
+            font-size: 2rem;
+            margin-bottom: 20px;
+            color: #1a5276;
+        }
+        .score {
+            font-size: 1.5rem;
+            font-weight: bold;
+            margin: 20px 0;
+            color: #2c3e50;
+        }
+        .feedback {
+            font-size: 1.1rem;
+            margin-top: 25px;
+            padding: 18px;
+            background: #e8f5e9;
+            border-radius: 8px;
+            color: #1b5e20;
+            border-left: 4px solid #4caf50;
+            display: none;
+        }
+        .feedback.show {
+            display: block;
+        }
+
+        @media (max-width: 600px) {
+            .controls {
+                flex-direction: column;
+                gap: 10px;
+            }
+            button {
+                width: 100%;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>Тест: Применение цифровых инструментов</h1>
+            <p class="subtitle">Поиск и анализ информации в профессиональной деятельности</p>
+        </header>
+
+        <div class="test-area" id="test-area">
+            <div class="question-container" id="question-container"></div>
+            <div class="controls">
+                <button id="prev-btn" disabled>← Назад</button>
+                <button id="next-btn">Далее →</button>
+                <button id="submit-btn">Завершить тест</button>
+            </div>
+        </div>
+
+        <div class="result" id="result">
+            <h2>Тест завершён!</h2>
+            <div class="score">Ваш результат: <span id="score-value">0</span> из 10</div>
+            <div class="feedback" id="feedback"></div>
+        </div>
+    </div>
+
+    <script>
+        const questions = [
+            {
+                text: "Какой инструмент предназначен для поиска научных статей и публикаций?",
+                options: [
+                    "Instagram",
+                    "Google Scholar",
+                    "WhatsApp",
+                    "Telegram"
+                ],
+                correct: 1
+            },
+            {
+                text: "Что является ключевым этапом анализа информации в сфере ИИ?",
+                options: [
+                    "Случайный выбор источника",
+                    "Оценка достоверности и релевантности данных",
+                    "Использование только одного источника",
+                    "Копирование текста без проверки"
+                ],
+                correct: 1
+            },
+            {
+                text: "Какой способ поиска информации является наиболее эффективным для профессиональной деятельности?",
+                options: [
+                    "Поиск в произвольных блогах",
+                    "Использование профессиональных научных баз данных",
+                    "Поиск по первым ссылкам поисковика",
+                    "Поиск только на русскоязычных сайтах"
+                ],
+                correct: 1
+            },
+            {
+                text: "Что из перечисленного относится к источнику информации в сфере ИИ?",
+                options: [
+                    "Wikipedia",
+                    "Kaggle",
+                    "TikTok",
+                    "Google Maps"
+                ],
+                correct: 1
+            },
+            {
+                text: "Какой из критериев помогает определить надежность источника?",
+                options: [
+                    "Доступность без регистрации",
+                    "Количество лайков",
+                    "Авторитетность, точность и актуальность информации",
+                    "Цвет сайта"
+                ],
+                correct: 2
+            },
+            {
+                text: "Какое действие является обязательным при интерпретации информации?",
+                options: [
+                    "Пересказ текста без анализа",
+                    "Сравнение данных и выводов из разных источников",
+                    "Использование только собственного мнения",
+                    "Игнорирование контекста"
+                ],
+                correct: 1
+            },
+            {
+                text: "Какой вид информации используют при решении профессиональных задач с ИИ?",
+                options: [
+                    "Только визуальный контент",
+                    "Аналитические отчёты, базы данных, публикации",
+                    "Личные сообщения друзей",
+                    "Рекламные материалы"
+                ],
+                correct: 1
+            },
+            {
+                text: "При выборе цифрового инструмента для анализа данных важно учитывать:",
+                options: [
+                    "Только популярность инструмента",
+                    "Функциональность, надёжность и применимость к профессиональной задаче",
+                    "Количество кнопок в интерфейсе",
+                    "Только наличие мобильной версии"
+                ],
+                correct: 1
+            },
+            {
+                text: "Что такое интерпретация информации?",
+                options: [
+                    "Простое копирование текста",
+                    "Понимание, анализ и преобразование данных для решения задачи",
+                    "Перевод текста на другой язык",
+                    "Чтение текста без выводов"
+                ],
+                correct: 1
+            },
+            {
+                text: "В чем заключается правильный выбор инструмента информационного поиска?",
+                options: [
+                    "Выбрать ресурс, который используют знакомые",
+                    "Выбрать инструмент, соответствующий цели поиска и характеру задачи",
+                    "Использовать только бесплатные источники",
+                    "Выбрать первое попавшееся приложение"
+                ],
+                correct: 1
+            }
+        ];
+
+        let currentQuestion = 0;
+        let userAnswers = new Array(questions.length).fill(null);
+        const questionContainer = document.getElementById('question-container');
+        const prevBtn = document.getElementById('prev-btn');
+        const nextBtn = document.getElementById('next-btn');
+        const submitBtn = document.getElementById('submit-btn');
+        const testArea = document.getElementById('test-area');
+        const resultDiv = document.getElementById('result');
+        const scoreValue = document.getElementById('score-value');
+        const feedbackDiv = document.getElementById('feedback');
+
+        function renderQuestion(index) {
+            const q = questions[index];
+            let optionsHTML = q.options.map((opt, i) => `
+                <label class="option ${userAnswers[index] === i ? 'selected' : ''}">
+                    <input type="radio" name="answer" value="${i}" 
+                        ${userAnswers[index] === i ? 'checked' : ''}>
+                    ${String.fromCharCode(65 + i)}. ${opt}
+                </label>
+            `).join('');
+
+            questionContainer.innerHTML = `
+                <div class="question-number">Вопрос ${index + 1} из ${questions.length}</div>
+                <div class="question-text">${q.text}</div>
+                <div class="options">${optionsHTML}</div>
+            `;
+
+            document.querySelectorAll('.option').forEach((opt, i) => {
+                opt.addEventListener('click', () => {
+                    userAnswers[index] = i;
+                    document.querySelectorAll('.option').forEach(o => o.classList.remove('selected'));
+                    opt.classList.add('selected');
+                    document.querySelector(`input[value="${i}"]`).checked = true;
+                });
+            });
+
+            prevBtn.disabled = index === 0;
+            if (index === questions.length - 1) {
+                nextBtn.style.display = 'none';
+                submitBtn.style.display = 'inline-block';
+            } else {
+                nextBtn.style.display = 'inline-block';
+                submitBtn.style.display = 'none';
+            }
+        }
+
+        function showResult() {
+            let score = 0;
+            for (let i = 0; i < questions.length; i++) {
+                if (userAnswers[i] === questions[i].correct) score++;
+            }
+
+            testArea.style.display = 'none';
+            resultDiv.style.display = 'block';
+            scoreValue.textContent = score;
+
+            let feedback = '';
+            if (score === 10) {
+                feedback = "Превосходно! Вы уверенно владеете навыками поиска и анализа информации с использованием цифровых инструментов.";
+            } else if (score >= 8) {
+                feedback = "Отлично! Вы хорошо понимаете, как находить и оценивать информацию в профессиональной среде.";
+            } else if (score >= 6) {
+                feedback = "Хорошо. Основные принципы поиска и анализа усвоены, но есть над чем поработать.";
+            } else if (score >= 4) {
+                feedback = "Удовлетворительно. Рекомендуем углубить знания о надёжных источниках и методах анализа.";
+            } else {
+                feedback = "Результат требует улучшения. Обратите внимание на критерии оценки информации и профессиональные инструменты поиска (например, Google Scholar, Kaggle, IEEE Xplore).";
+            }
+            feedbackDiv.textContent = feedback;
+            feedbackDiv.classList.add('show');
+        }
+
+        // Старт
+        renderQuestion(currentQuestion);
+
+        prevBtn.addEventListener('click', () => {
+            if (currentQuestion > 0) {
+                currentQuestion--;
+                renderQuestion(currentQuestion);
+            }
+        });
+
+        nextBtn.addEventListener('click', () => {
+            if (currentQuestion < questions.length - 1) {
+                currentQuestion++;
+                renderQuestion(currentQuestion);
+            }
+        });
+
+        submitBtn.addEventListener('click', () => {
+            const unanswered = userAnswers.filter(a => a === null).length;
+            if (unanswered > 0) {
+                const proceed = confirm(`Вы не ответили на ${unanswered} вопрос(ов). Завершить тест?`);
+                if (!proceed) return;
+            }
+            showResult();
+        });
+    </script>
+</body>
+</html>
